@@ -1,8 +1,10 @@
 import {
   createMatchForResumeAndJobDescription,
+  getMatchesForUser,
   getMatchForUser,
   getResumeMatchesForUser,
   serializeMatchRecord,
+  serializeMatchSummaryRecord,
 } from "./match.service.js";
 import { ApiResponse } from "../../utils/api-response.js";
 
@@ -54,6 +56,20 @@ export const getResumeMatchHistory = async (req, res) => {
         matches: matches.map((match) => serializeMatchRecord(match)),
       },
       "Match history fetched successfully",
+    ),
+  );
+};
+
+export const listMatches = async (req, res) => {
+  const matches = await getMatchesForUser({ userId: req.user._id });
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        matches: matches.map((match) => serializeMatchSummaryRecord(match)),
+      },
+      "Matches fetched successfully",
     ),
   );
 };

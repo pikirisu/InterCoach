@@ -1,4 +1,5 @@
 import { JobDescription } from "./jobDescription.model.js";
+import { Match } from "../match/match.model.js";
 import { isValidObjectId, serializeJobDescriptionDetail } from "./jobDescription.validation.js";
 import { extractJobRequirements } from "../../services/ai/ai.service.js";
 import { JobDescriptionRequirementsStatusEnum } from "../../utils/constants.js";
@@ -73,6 +74,8 @@ export const getJobDescriptionForUser = async ({ jobDescriptionId, userId }) => 
   if (!jobDescription) {
     throw new ApiError(404, "Job description not found");
   }
+
+  await Match.deleteMany({ jobDescription: jobDescription._id, user: userId });
 
   return jobDescription;
 };

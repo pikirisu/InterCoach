@@ -5,6 +5,10 @@ import jwt from "jsonwebtoken";
 import { User } from "../src/modules/auth/user.model.js";
 import { Resume } from "../src/modules/resume/resume.model.js";
 import { JobDescription } from "../src/modules/jobDescription/jobDescription.model.js";
+import { Analysis } from "../src/modules/analysis/analysis.model.js";
+import { buildAnalysisCacheKey } from "../src/modules/analysis/analysis.service.js";
+import { Match } from "../src/modules/match/match.model.js";
+import { getConfiguredAIModel } from "../src/services/ai/ai.service.js";
 
 let app;
 let server;
@@ -141,11 +145,43 @@ test("healthcheck returns server and database status", async () => {
   assert.equal(typeof json.data.database.status, "string");
 });
 
+const withRegistration = async (enabled, callback) => {
+  const original = process.env.REGISTRATION_ENABLED;
+  process.env.REGISTRATION_ENABLED = enabled ? "true" : "false";
+
+  try {
+    return await callback();
+  } finally {
+    if (original === undefined) {
+      delete process.env.REGISTRATION_ENABLED;
+    } else {
+      process.env.REGISTRATION_ENABLED = original;
+    }
+  }
+};
+
+test("closed registration answers 403 in the central error envelope", async () => {
+  const { response, json } = await withRegistration(false, () =>
+    requestJson("/api/v1/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ name: "A", email: "closed@example.com", password: "password123" }),
+    }),
+  );
+
+  assert.equal(response.status, 403);
+  assert.equal(json.success, false);
+  assert.equal(json.statusCode, 403);
+  assert.equal(json.message, "Registration is currently disabled.");
+  assert.ok(Array.isArray(json.errors));
+});
+
 test("register validation errors use the central error envelope", async () => {
-  const { response, json } = await requestJson("/api/v1/auth/register", {
-    method: "POST",
-    body: JSON.stringify({ email: "missing-fields@example.com" }),
-  });
+  const { response, json } = await withRegistration(true, () =>
+    requestJson("/api/v1/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email: "missing-fields@example.com" }),
+    }),
+  );
 
   assert.equal(response.status, 400);
   assert.equal(json.success, false);
@@ -444,6 +480,214 @@ test("match creation rejects a resume owned by another user", async () => {
         assert.equal(json.success, false);
         assert.equal(json.message, "Not authorized");
       },
+    ),
+  );
+});
+
+const chainable = (result) => {
+  const query = {
+    sort: () => query,
+    select: () => query,
+    populate: () => query,
+    lean: async () => result,
+    then: (resolve, reject) => Promise.resolve(result).then(resolve, reject),
+  };
+
+  return query;
+};
+
+test("analysis list returns one summary row per analysis with the resume name", async () => {
+  const userId = "507f1f77bcf86cd799439031";
+  const sessionVersion = 0;
+  const createdAt = new Date("2026-11-01T10:00:00Z");
+
+  await withAuthenticatedUser(userId, sessionVersion, () =>
+    withPatchedModelMethods(
+      Analysis,
+      {
+        find: (filter) => {
+          assert.equal(String(filter.user), userId, "list must be scoped to the caller");
+
+          return chainable([
+            {
+              _id: "a1",
+              resume: { _id: "r1", originalFileName: "cv.pdf" },
+              status: "completed",
+              overallScore: 67,
+              scoreBand: "Strong",
+              rubricVersion: "1.1.0",
+              createdAt,
+              updatedAt: createdAt,
+            },
+            // A resume deleted before cascades existed: no populated document.
+            { _id: "a2", resume: null, status: "failed", createdAt, updatedAt: createdAt },
+          ]);
+        },
+      },
+      async () => {
+        const { response, json } = await requestJson("/api/v1/analysis", {
+          headers: authHeaderForUser(userId, sessionVersion),
+        });
+
+        assert.equal(response.status, 200);
+        assert.equal(json.data.analyses.length, 2);
+        assert.deepEqual(
+          { ...json.data.analyses[0], createdAt: undefined, updatedAt: undefined },
+          {
+            analysisId: "a1",
+            resumeId: "r1",
+            resumeFileName: "cv.pdf",
+            status: "completed",
+            overallScore: 67,
+            scoreBand: "Strong",
+            rubricVersion: "1.1.0",
+            createdAt: undefined,
+            updatedAt: undefined,
+          },
+        );
+        assert.equal(json.data.analyses[1].resumeFileName, null);
+        assert.equal(json.data.analyses[1].overallScore, null);
+      },
+    ),
+  );
+});
+
+test("match list returns summary rows with the job title", async () => {
+  const userId = "507f1f77bcf86cd799439032";
+  const sessionVersion = 0;
+
+  await withAuthenticatedUser(userId, sessionVersion, () =>
+    withPatchedModelMethods(
+      Match,
+      {
+        find: () =>
+          chainable([
+            {
+              _id: "m1",
+              resume: "r1",
+              jobDescription: { _id: "j1", title: "Backend Engineer" },
+              status: "completed",
+              matchScore: 73,
+              createdAt: new Date(),
+            },
+          ]),
+      },
+      async () => {
+        const { response, json } = await requestJson("/api/v1/matches", {
+          headers: authHeaderForUser(userId, sessionVersion),
+        });
+
+        assert.equal(response.status, 200);
+        assert.equal(json.data.matches[0].jobTitle, "Backend Engineer");
+        assert.equal(json.data.matches[0].jobDescriptionId, "j1");
+        assert.equal(json.data.matches[0].matchScore, 73);
+      },
+    ),
+  );
+});
+
+test("re-analysing unchanged resume text returns the stored result without calling the model", async () => {
+  const userId = "507f1f77bcf86cd799439033";
+  const sessionVersion = 0;
+  const resumeId = "507f1f77bcf86cd799439034";
+  const resumeText = "Cut checkout latency from 820ms to 210ms.";
+  const model = getConfiguredAIModel();
+  const expectedKey = buildAnalysisCacheKey({ resumeText, model });
+  let createCalls = 0;
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    if (String(url).startsWith(baseUrl)) {
+      return originalFetch(url, options);
+    }
+
+    throw new Error(`Model must not be called on a cache hit (${url})`);
+  };
+
+  try {
+    await withAuthenticatedUser(userId, sessionVersion, () =>
+      withPatchedModelMethods(
+        Resume,
+        {
+          findById: () => ({
+            select: async () => ({ _id: resumeId, user: userId, extractedText: resumeText }),
+          }),
+        },
+        () =>
+          withPatchedModelMethods(
+            Analysis,
+            {
+              findOne: (filter) => {
+                assert.equal(filter.cacheKey, expectedKey);
+                assert.equal(String(filter.user), userId, "cache must be scoped to the caller");
+
+                return chainable(
+                  new Analysis({
+                    user: userId,
+                    resume: resumeId,
+                    status: "completed",
+                    overallScore: 58,
+                    scoreBand: "Adequate",
+                    cacheKey: expectedKey,
+                  }),
+                );
+              },
+              create: async () => {
+                createCalls += 1;
+                throw new Error("a same-resume cache hit must not create a document");
+              },
+            },
+            async () => {
+              const { response, json } = await requestJson(`/api/v1/analysis/resume/${resumeId}`, {
+                method: "POST",
+                headers: authHeaderForUser(userId, sessionVersion),
+              });
+
+              assert.equal(response.status, 200);
+              assert.equal(json.data.reused, true);
+              assert.equal(json.data.analysis.overallScore, 58);
+              assert.equal(createCalls, 0);
+            },
+          ),
+      ),
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("deleting a resume also deletes its analyses and matches", async () => {
+  const userId = "507f1f77bcf86cd799439035";
+  const sessionVersion = 0;
+  const resumeId = "507f1f77bcf86cd799439036";
+  const deleted = [];
+
+  await withAuthenticatedUser(userId, sessionVersion, () =>
+    withPatchedModelMethods(
+      Resume,
+      { findOneAndDelete: async () => ({ _id: resumeId, filePath: "" }) },
+      () =>
+        withPatchedModelMethods(
+          Analysis,
+          { deleteMany: async (filter) => deleted.push(["analysis", String(filter.resume)]) },
+          () =>
+            withPatchedModelMethods(
+              Match,
+              { deleteMany: async (filter) => deleted.push(["match", String(filter.resume)]) },
+              async () => {
+                const { response } = await requestJson(`/api/v1/resumes/${resumeId}`, {
+                  method: "DELETE",
+                  headers: authHeaderForUser(userId, sessionVersion),
+                });
+
+                assert.equal(response.status, 200);
+                assert.deepEqual(deleted.sort(), [
+                  ["analysis", resumeId],
+                  ["match", resumeId],
+                ]);
+              },
+            ),
+        ),
     ),
   );
 });

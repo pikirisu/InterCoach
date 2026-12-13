@@ -74,6 +74,27 @@ const dimensionScoreSchema = new Schema(
       type: Boolean,
       default: false,
     },
+    // Set when a measured resume signal lowered the model's level.
+    adjustment: {
+      type: new Schema(
+        {
+          from: { type: String, enum: AvailableAnalysisLevels, required: true },
+          to: { type: String, enum: AvailableAnalysisLevels, required: true },
+          reason: { type: String, trim: true, required: true },
+        },
+        { _id: false },
+      ),
+      default: null,
+    },
+  },
+  { _id: false },
+);
+
+const signalsSchema = new Schema(
+  {
+    bulletCount: { type: Number, min: 0, default: 0 },
+    quantifiedBulletCount: { type: Number, min: 0, default: 0 },
+    clichesFound: { type: [String], default: [] },
   },
   { _id: false },
 );
@@ -194,6 +215,21 @@ const analysisSchema = new Schema(
       trim: true,
       default: "",
     },
+    signals: {
+      type: signalsSchema,
+      default: null,
+    },
+    // sha256 of (resume text, rubric, prompt, model). Two analyses with the same
+    // key would get the same input, so the second reuses the first's result.
+    cacheKey: {
+      type: String,
+      default: "",
+    },
+    reusedFrom: {
+      type: Schema.Types.ObjectId,
+      ref: "Analysis",
+      default: null,
+    },
     // Stored so a score stays explainable after the rubric or prompt is tuned.
     rubricVersion: {
       type: String,
@@ -218,5 +254,6 @@ const analysisSchema = new Schema(
 
 analysisSchema.index({ user: 1, createdAt: -1 });
 analysisSchema.index({ resume: 1, createdAt: -1 });
+analysisSchema.index({ user: 1, cacheKey: 1, status: 1 });
 
 export const Analysis = mongoose.model("Analysis", analysisSchema);

@@ -18,6 +18,7 @@ import {
   normalizeForEvidence,
   verifyEvidence,
 } from "../../utils/evidence.js";
+import { applySignalCaps, computeResumeSignals } from "../../utils/resumeSignals.js";
 
 export const isValidObjectId = (value) => mongoose.Types.ObjectId.isValid(value);
 
@@ -195,7 +196,10 @@ const normalizeRecommendations = ({
  * evidence cannot be located in (or, for absences, ruled out of) the resume is
  * discarded before it reaches the user.
  */
-export const normalizeAnalysisPayload = (payload = {}, { resumeText } = {}) => {
+export const normalizeAnalysisPayload = (
+  payload = {},
+  { resumeText, signals = computeResumeSignals(resumeText) } = {},
+) => {
   const resumeTextNormalized = normalizeForEvidence(resumeText);
 
   if (!resumeTextNormalized) {
@@ -276,7 +280,31 @@ export const normalizeAnalysisPayload = (payload = {}, { resumeText } = {}) => {
       weight: dimension.weight,
       level,
       evidenceVerified: Boolean(strength || weakness),
+      adjustment: null,
     });
+  }
+
+  // Measured signals can lower a level the numbers contradict. The finding
+  // rules above were checked against the model's own level on purpose: the
+  // model was consistent with itself, and a cap is a code decision, not a model
+  // failure. The adjustment is recorded so the UI can show it.
+  const { levels: finalLevels, adjustments } = applySignalCaps(levelsByDimension, signals);
+
+  for (const record of dimensionRecords) {
+    const adjustment = adjustments[record.key];
+
+    if (adjustment) {
+      record.level = adjustment.to;
+      record.adjustment = adjustment;
+      levelsByDimension[record.key] = adjustment.to;
+    }
+  }
+
+  // Kept identical by construction; asserted so a future edit cannot split them.
+  for (const key of Object.keys(finalLevels)) {
+    if (finalLevels[key] !== levelsByDimension[key]) {
+      throw new Error(`Level bookkeeping diverged for "${key}"`);
+    }
   }
 
   // A run where nothing survived verification is a failed run, not an empty
@@ -309,6 +337,7 @@ export const normalizeAnalysisPayload = (payload = {}, { resumeText } = {}) => {
     weaknesses: weaknesses.map((item) => item.observation),
     recommendations: recommendationDetails.map((item) => item.action),
     rubricVersion: ANALYSIS_RUBRIC_VERSION,
+    signals,
     rejectedFindings: rejected,
   };
 };
@@ -334,7 +363,21 @@ export const serializeAnalysis = (analysis) => ({
     weight: dimension.weight,
     level: dimension.level,
     evidenceVerified: dimension.evidenceVerified,
+    adjustment: dimension.adjustment?.to
+      ? {
+          from: dimension.adjustment.from,
+          to: dimension.adjustment.to,
+          reason: dimension.adjustment.reason,
+        }
+      : null,
   })),
+  signals: analysis.signals?.bulletCount === undefined
+    ? null
+    : {
+        bulletCount: analysis.signals.bulletCount,
+        quantifiedBulletCount: analysis.signals.quantifiedBulletCount,
+        clichesFound: [...(analysis.signals.clichesFound ?? [])],
+      },
   strengths: analysis.strengths,
   weaknesses: analysis.weaknesses,
   strengthDetails: (analysis.strengthDetails ?? []).map(serializeFinding),
@@ -353,11 +396,36 @@ export const serializeAnalysis = (analysis) => ({
     }),
   ),
   aiModel: analysis.aiModel,
+  // Set when this result was copied from an earlier analysis of identical text
+  // under the same rubric, prompt and model, instead of calling the model again.
+  reusedFrom: analysis.reusedFrom || null,
   rubricVersion: analysis.rubricVersion || null,
   promptVersion: analysis.promptVersion || null,
   errorMessage: analysis.errorMessage || null,
   createdAt: analysis.createdAt,
   updatedAt: analysis.updatedAt,
 });
+
+/**
+ * Row shape for account-wide lists. `resume` may be populated with the file name;
+ * a missing resume (deleted before cascades existed) degrades to null.
+ */
+export const serializeAnalysisSummary = (analysis) => {
+  const resume = analysis.resume && typeof analysis.resume === "object" && "originalFileName" in analysis.resume
+    ? analysis.resume
+    : null;
+
+  return {
+    analysisId: analysis._id,
+    resumeId: resume ? resume._id : analysis.resume,
+    resumeFileName: resume ? resume.originalFileName : null,
+    status: analysis.status,
+    overallScore: analysis.overallScore ?? null,
+    scoreBand: analysis.scoreBand || null,
+    rubricVersion: analysis.rubricVersion || null,
+    createdAt: analysis.createdAt,
+    updatedAt: analysis.updatedAt,
+  };
+};
 
 export { EvidenceTypeEnum };

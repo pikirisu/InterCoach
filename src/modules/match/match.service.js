@@ -2,7 +2,7 @@ import { Resume } from "../resume/resume.model.js";
 import { JobDescription } from "../jobDescription/jobDescription.model.js";
 import { ensureJobDescriptionRequirements } from "../jobDescription/jobDescription.service.js";
 import { Match } from "./match.model.js";
-import { isValidObjectId, serializeMatch } from "./match.validation.js";
+import { isValidObjectId, serializeMatch, serializeMatchSummary } from "./match.validation.js";
 import { generateMatchRecommendations, getConfiguredAIModel } from "../../services/ai/ai.service.js";
 import { computeMatchScore } from "../../utils/skillMatch.js";
 import { JobDescriptionRequirementsStatusEnum, MatchStatusEnum } from "../../utils/constants.js";
@@ -77,23 +77,29 @@ export const createMatchForResumeAndJobDescription = async ({
   });
 
   try {
-    const { matchScore, matchedSkills, missingSkills } = computeMatchScore({
+    const { matchScore, matchedSkills, missingSkills, requirementBreakdown } = computeMatchScore({
       mustHaveSkills: jobDescription.mustHaveSkills,
       niceToHaveSkills: jobDescription.niceToHaveSkills,
       resumeText: resume.extractedText,
     });
 
-    const { recommendations } = await generateMatchRecommendations({
-      resumeText: resume.extractedText,
-      jobDescriptionText: jobDescription.rawText,
-      matchedSkills,
-      missingSkills,
-      matchScore,
-    });
+    // Nothing missing means nothing to advise on, so the model is not called.
+    const { recommendationDetails, recommendations } = missingSkills.length
+      ? await generateMatchRecommendations({
+          resumeText: resume.extractedText,
+          jobDescriptionText: jobDescription.rawText,
+          matchedSkills,
+          missingSkills,
+          matchScore,
+          requirementBreakdown,
+        })
+      : { recommendationDetails: [], recommendations: [] };
 
     match.matchScore = matchScore;
     match.matchedSkills = matchedSkills;
     match.missingSkills = missingSkills;
+    match.requirementBreakdown = requirementBreakdown;
+    match.recommendationDetails = recommendationDetails;
     match.recommendations = recommendations;
     match.status = MatchStatusEnum.COMPLETED;
     match.errorMessage = "";
@@ -145,4 +151,13 @@ export const getResumeMatchesForUser = async ({ resumeId, userId }) => {
   return matches;
 };
 
+export const getMatchesForUser = async ({ userId }) =>
+  Match.find({ user: userId })
+    .sort({ createdAt: -1 })
+    .select("_id resume jobDescription status matchScore createdAt")
+    .populate("jobDescription", "_id title")
+    .lean();
+
 export const serializeMatchRecord = (match) => serializeMatch(match);
+
+export const serializeMatchSummaryRecord = (match) => serializeMatchSummary(match);

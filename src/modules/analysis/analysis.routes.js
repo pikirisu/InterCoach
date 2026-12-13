@@ -4,6 +4,7 @@ import {
   createAnalysis,
   getAnalysis,
   getResumeAnalysisHistory,
+  listAnalyses,
 } from "./analysis.controller.js";
 import { asyncHandler } from "../../utils/async-handler.js";
 
@@ -11,6 +12,7 @@ const router = Router();
 
 router.use(verifyJWT);
 
+router.route("/").get(asyncHandler(listAnalyses));
 router
   .route("/resume/:resumeId")
   .post(asyncHandler(createAnalysis))

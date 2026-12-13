@@ -1,6 +1,28 @@
 import mongoose, { Schema } from "mongoose";
 import { AvailableMatchStatuses, MatchStatusEnum } from "../../utils/constants.js";
 
+const skillSplitSchema = new Schema(
+  {
+    matched: { type: [String], default: [] },
+    missing: { type: [String], default: [] },
+  },
+  { _id: false },
+);
+
+const matchRecommendationSchema = new Schema(
+  {
+    // One of the missing skills. Checked in code against the computed list.
+    skill: { type: String, trim: true, required: true },
+    requirement: { type: String, enum: ["mustHave", "niceToHave"], required: true },
+    action: { type: String, trim: true, required: true },
+    // A verbatim resume line the skill should be added to. Empty when the advice
+    // is to add something new rather than extend an existing line.
+    anchorText: { type: String, trim: true, default: "" },
+    rewrite: { type: String, trim: true, default: "" },
+  },
+  { _id: false },
+);
+
 const matchSchema = new Schema(
   {
     user: {
@@ -40,6 +62,21 @@ const matchSchema = new Schema(
       type: [String],
       default: [],
     },
+    requirementBreakdown: {
+      type: new Schema(
+        {
+          mustHave: { type: skillSplitSchema, default: () => ({}) },
+          niceToHave: { type: skillSplitSchema, default: () => ({}) },
+        },
+        { _id: false },
+      ),
+      default: null,
+    },
+    recommendationDetails: {
+      type: [matchRecommendationSchema],
+      default: [],
+    },
+    // Flat copy of recommendationDetails[].action for existing clients.
     recommendations: {
       type: [String],
       default: [],

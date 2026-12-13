@@ -2,6 +2,8 @@ import fs from "fs/promises";
 import path from "path";
 import mongoose from "mongoose";
 import { Resume } from "./resume.model.js";
+import { Analysis } from "../analysis/analysis.model.js";
+import { Match } from "../match/match.model.js";
 import { extractResumeText } from "./resume.service.js";
 import { ResumeStatusEnum } from "../../utils/constants.js";
 import { ApiError } from "../../utils/api-error.js";
@@ -185,6 +187,13 @@ export const deleteResume = async (req, res) => {
 
   // The document is already gone, so a failed unlink must not surface as a 500 —
   // it would report the delete as failed after it had actually succeeded.
+  // Analyses and matches are meaningless without their resume. Removing them
+  // here keeps the account-wide lists free of orphans.
+  await Promise.all([
+    Analysis.deleteMany({ resume: resume._id, user: req.user._id }),
+    Match.deleteMany({ resume: resume._id, user: req.user._id }),
+  ]);
+
   await safeUnlink(getAbsoluteFilePath(resume.filePath));
 
   return res.status(200).json(

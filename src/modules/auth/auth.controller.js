@@ -64,10 +64,16 @@ const generateAccessAndRefreshTokens = async (
 const getSafeUserById = (userId) =>
   User.findById(userId).select(SAFE_USER_FIELDS);
 
+// Sign-ups are off unless REGISTRATION_ENABLED=true. Read per request so it can
+// be flipped (and tested) without restarting the process.
+export const isRegistrationEnabled = () =>
+  String(process.env.REGISTRATION_ENABLED ?? "").toLowerCase() === "true";
+
 export const registerUser = async (req, res) => {
-  return res.status(403).json({
-    message: "Registration is currently disabled.",
-  });
+  if (!isRegistrationEnabled()) {
+    throw new ApiError(403, "Registration is currently disabled.");
+  }
+
   const { name, email, password } = req.body;
 
   if (!name || !email || !password) {

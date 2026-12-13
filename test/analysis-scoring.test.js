@@ -105,12 +105,21 @@ test("computeOverallScore rejects a missing dimension", () => {
 });
 
 test("score bands map to the expected labels", () => {
-  assert.equal(getScoreBand(0), "Needs work");
-  assert.equal(getScoreBand(39), "Needs work");
-  assert.equal(getScoreBand(40), "Developing");
-  assert.equal(getScoreBand(60), "Solid");
-  assert.equal(getScoreBand(75), "Strong");
+  assert.equal(getScoreBand(0), "Weak");
+  assert.equal(getScoreBand(32), "Weak");
+  assert.equal(getScoreBand(33), "Adequate");
+  assert.equal(getScoreBand(66), "Adequate");
+  assert.equal(getScoreBand(67), "Strong");
+  assert.equal(getScoreBand(89), "Strong");
+  assert.equal(getScoreBand(90), "Exceptional");
   assert.equal(getScoreBand(100), "Exceptional");
+});
+
+test("a resume rated L on every dimension is labelled L overall", () => {
+  for (const level of ["weak", "adequate", "strong", "exceptional"]) {
+    const band = getScoreBand(computeOverallScore(allLevels(level)));
+    assert.equal(band.toLowerCase(), level);
+  }
 });
 
 test("evidence verification accepts a faithful quote", () => {
@@ -183,7 +192,7 @@ test("normalizeAnalysisPayload derives the score from levels, not from the model
   const result = normalizeAnalysisPayload(payload, { resumeText: RESUME_TEXT });
 
   assert.equal(result.overallScore, 67);
-  assert.equal(result.scoreBand, "Solid");
+  assert.equal(result.scoreBand, "Strong");
   assert.equal(result.dimensions.length, ANALYSIS_DIMENSIONS.length);
 });
 

@@ -3,8 +3,11 @@
 // The model only ever picks an ordinal level per dimension - the 0-100 number is
 // derived here, in code, the same way `skillMatch.js` derives the match score.
 
-export const ANALYSIS_RUBRIC_VERSION = "1.0.0";
-export const ANALYSIS_PROMPT_VERSION = "3.0.0";
+// 1.1.0: overall bands use the same words as the dimension levels, and measured
+// resume signals can cap a level (src/utils/resumeSignals.js).
+export const ANALYSIS_RUBRIC_VERSION = "1.1.0";
+// 3.1.0: measured resume signals are given to the model as facts.
+export const ANALYSIS_PROMPT_VERSION = "3.1.0";
 
 export const AnalysisLevelEnum = {
   WEAK: "weak",
@@ -145,16 +148,19 @@ export const isWeaknessRequiredLevel = (level) =>
 
 export const getLevelPoints = (level) => LEVEL_POINTS[level];
 
+// The overall band reuses the dimension vocabulary, and its thresholds are the
+// scores a resume gets when every dimension sits at that level (all adequate =
+// 33, all strong = 67). So "strong everywhere" is always labelled Strong, never a
+// lower word. Exceptional needs 90, i.e. nearly every dimension at the top.
 const SCORE_BANDS = [
   { min: 90, label: "Exceptional" },
-  { min: 75, label: "Strong" },
-  { min: 60, label: "Solid" },
-  { min: 40, label: "Developing" },
-  { min: 0, label: "Needs work" },
+  { min: 67, label: "Strong" },
+  { min: 33, label: "Adequate" },
+  { min: 0, label: "Weak" },
 ];
 
 export const getScoreBand = (score) =>
-  SCORE_BANDS.find((band) => score >= band.min)?.label ?? "Needs work";
+  SCORE_BANDS.find((band) => score >= band.min)?.label ?? "Weak";
 
 export const MAX_RECOMMENDATIONS = 6;
 
