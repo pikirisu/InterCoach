@@ -224,7 +224,7 @@ const toStableSeed = (seedSource) => {
   return createHash("sha256").update(String(seedSource)).digest().readUInt32BE(0);
 };
 
-const callOpenAI = async (systemPrompt, userContent, { seedSource } = {}) => {
+const callOpenAI = async (systemPrompt, userContent, { seedSource, onUsage } = {}) => {
   if (!process.env.OPENAI_API_KEY) {
     throw new Error("OPENAI_API_KEY is not configured");
   }
@@ -267,11 +267,19 @@ const callOpenAI = async (systemPrompt, userContent, { seedSource } = {}) => {
     throw new Error(errorMessage);
   }
 
+  // Reported before parsing: a response that fails validation was still billed.
+  onUsage?.({
+    model: responseBody?.model,
+    inputTokens: responseBody?.usage?.prompt_tokens ?? 0,
+    cachedInputTokens: responseBody?.usage?.prompt_tokens_details?.cached_tokens ?? 0,
+    outputTokens: responseBody?.usage?.completion_tokens ?? 0,
+  });
+
   const content = responseBody?.choices?.[0]?.message?.content;
   return parseJsonPayload(content);
 };
 
-const callGemini = async (systemPrompt, userContent) => {
+const callGemini = async (systemPrompt, userContent, { onUsage } = {}) => {
   if (!process.env.GEMINI_API_KEY) {
     throw new Error("GEMINI_API_KEY is not configured");
   }
@@ -320,6 +328,16 @@ const callGemini = async (systemPrompt, userContent) => {
       .filter(Boolean)
       .join("\n") || "";
 
+  const usage = responseBody?.usageMetadata;
+
+  onUsage?.({
+    model,
+    inputTokens: usage?.promptTokenCount ?? 0,
+    cachedInputTokens: usage?.cachedContentTokenCount ?? 0,
+    // Thinking tokens are billed at the output rate.
+    outputTokens: (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0),
+  });
+
   return parseJsonPayload(content);
 };
 
@@ -337,11 +355,11 @@ const requestJson = async (systemPrompt, userContent, options = {}) => {
   throw new Error(`Unsupported AI provider: ${provider}`);
 };
 
-export const generateResumeAnalysis = async (resumeText, { seedSource } = {}) => {
+export const generateResumeAnalysis = async (resumeText, { seedSource, onUsage } = {}) => {
   const payload = await requestJson(
     ANALYSIS_PROMPT,
     buildAnalysisContent(resumeText),
-    { seedSource: seedSource ?? resumeText },
+    { seedSource: seedSource ?? resumeText, onUsage },
   );
 
   return normalizeAnalysisPayload(payload, { resumeText });

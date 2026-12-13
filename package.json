@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "nodemon ./src/index.js",
     "start": "node ./src/index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "benchmark:analysis": "node ./scripts/benchmark-analysis.js"
   },
   "keywords": [
     "resume-analysis",

@@ -8,6 +8,7 @@ node_modules/
 
 # Runtime/generated files
 uploads/
+benchmarks/
 coverage/
 .nyc_output/
 npm-debug.log*
