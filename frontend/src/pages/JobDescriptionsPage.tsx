@@ -256,8 +256,8 @@ export function JobDescriptionsPage() {
         title="Delete job description"
       >
         <p className="text-sm leading-6 text-slate-400">
-          This will delete <span className="font-semibold text-slate-50">{deleteTarget?.title}</span> and its match history will no
-          longer be linked to it.
+          This will delete <span className="font-semibold text-slate-50">{deleteTarget?.title}</span> and every match made against it. This
+          cannot be undone.
         </p>
       </Modal>
     </div>

@@ -1,146 +1,111 @@
-import {
-  ArrowRight,
-  CheckCircle2,
-  FileSearch,
-  Gauge,
-  Layers3,
-  ShieldCheck,
-  Sparkles,
-  WandSparkles,
-} from "lucide-react";
+import { ArrowRight, Quote, Scale, ShieldCheck, Sparkles, Target } from "lucide-react";
 import { Link } from "react-router";
 
 import { LinkButton } from "../components/ui";
+import { demoData } from "../demo/demoData";
 import { useAuth } from "../hooks/useAuth";
+import type { AnalysisLevel } from "../types/analysis";
+import { cn } from "../utils/cn";
 
 const featureCards = [
   {
-    description: "Score resumes against role readiness and recruiter scan quality in one clean report.",
-    icon: Gauge,
-    title: "Signal-rich scoring",
+    description:
+      "Six areas, each rated on a four-step scale. The points come from fixed weights, so you can add them up yourself.",
+    icon: Scale,
+    title: "A score you can check",
   },
   {
-    description: "Turn weaknesses into prioritized edits with section-by-section feedback and keyword coverage.",
-    icon: WandSparkles,
-    title: "Actionable AI coaching",
+    description:
+      "Every strength and weakness quotes the line it is about. Quotes that are not in your resume are thrown out.",
+    icon: Quote,
+    title: "Every finding points at a line",
   },
   {
-    description: "Keep every version, analysis, and improvement cycle organized without a spreadsheet ritual.",
-    icon: Layers3,
-    title: "Resume workspace",
+    description:
+      "Suggestions are ordered by how many points they can win back, and most come with a rewrite ready to paste.",
+    icon: Target,
+    title: "Fixes ranked by what they are worth",
   },
 ];
 
-const workflowSteps = ["Upload a PDF", "InterCoach reads the resume", "Review AI feedback", "Export a sharper version"];
+const workflowSteps = [
+  "Upload a PDF resume",
+  "Get rated on six areas",
+  "Fix the highest-value lines first",
+  "Check your fit against a job post",
+];
+
+const LEVELS: AnalysisLevel[] = ["weak", "adequate", "strong", "exceptional"];
+
+const LEVEL_FILL: Record<AnalysisLevel, string> = {
+  weak: "bg-red-400",
+  adequate: "bg-amber-400",
+  strong: "bg-sky-400",
+  exceptional: "bg-emerald-400",
+};
 
 function LogoMark() {
   return (
-    <span className="flex size-10 items-center justify-center rounded-2xl bg-blue-500 text-white shadow-[0_12px_28px_rgba(0,0,0,0.35)]">
+    <span className="flex size-10 items-center justify-center rounded-2xl bg-blue-500 text-white">
       <Sparkles aria-hidden="true" size={19} />
     </span>
   );
 }
 
+/** A slice of the real demo analysis, not a mock-up. */
 function ProductPreview() {
-  const scoreRows = [
-    { label: "Impact", value: 92 },
-    { label: "Keywords", value: 84 },
-    { label: "Clarity", value: 89 },
-  ];
+  const { analysis, resume } = demoData;
+  const topFix = analysis.recommendationDetails?.[0];
 
   return (
-    <div className="relative mx-auto mt-14 max-w-6xl animate-surface-in" aria-label="InterCoach product preview">
-      <div className="rounded-2xl border border-slate-800 bg-slate-900 p-2 shadow-[0_24px_90px_rgba(0,0,0,0.4)]">
-        <div className="overflow-hidden rounded-[14px] border border-slate-800 bg-slate-950 text-white">
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-            <div className="flex items-center gap-2">
-              <span className="size-2.5 rounded-full bg-red-400" />
-              <span className="size-2.5 rounded-full bg-amber-300" />
-              <span className="size-2.5 rounded-full bg-emerald-400" />
+    <div className="mx-auto mt-14 max-w-5xl text-left">
+      <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3 text-sm">
+          <span className="font-medium text-slate-300">{resume.fileName}</span>
+          <Link className="flex items-center gap-1.5 text-blue-300 hover:text-blue-200" to="/demo">
+            Open full analysis <ArrowRight aria-hidden="true" size={14} />
+          </Link>
+        </div>
+
+        <div className="grid gap-0 lg:grid-cols-[1.1fr_0.9fr]">
+          <section className="p-5 sm:p-7">
+            <div className="flex items-baseline gap-3">
+              <p className="text-5xl font-semibold tabular-nums">{analysis.overallScore}</p>
+              <p className="text-slate-400">{analysis.scoreBand}</p>
             </div>
-            <div className="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-semibold text-white/80">
-              AI analysis complete
-            </div>
-          </div>
-          <div className="grid min-h-[420px] gap-0 lg:grid-cols-[260px_1fr_320px]">
-            <aside className="hidden border-r border-white/10 bg-white/[0.03] p-5 lg:block">
-              <div className="flex items-center gap-3">
-                <LogoMark />
-                <div>
-                  <p className="text-sm font-semibold">InterCoach</p>
-                  <p className="text-xs text-white/50">Resume Intelligence</p>
-                </div>
-              </div>
-              <div className="mt-8 space-y-2">
-                {["Dashboard", "Upload", "Library", "Analysis", "Analytics"].map((item, index) => (
-                  <div className={index === 3 ? "rounded-2xl bg-blue-500 px-3 py-2 text-sm font-semibold" : "rounded-2xl px-3 py-2 text-sm text-white/60"} key={item}>
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </aside>
+            <ul className="mt-6 space-y-3">
+              {analysis.dimensions?.map((dimension) => {
+                const reached = LEVELS.indexOf(dimension.level);
 
-            <section className="p-5 sm:p-8">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-sm font-semibold text-blue-300">Product Manager Resume</p>
-                  <h2 className="mt-1 text-2xl font-semibold">AI Resume Analysis</h2>
-                </div>
-                <div className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-200">
-                  91 overall score
-                </div>
-              </div>
+                return (
+                  <li className="grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-4" key={dimension.key}>
+                    <span className="truncate text-sm text-slate-300">{dimension.label}</span>
+                    <span aria-label={`${dimension.label}: ${dimension.level}`} className="grid grid-cols-4 gap-1" role="img">
+                      {LEVELS.map((level, index) => (
+                        <span
+                          className={cn("h-2 rounded-sm", index <= reached ? LEVEL_FILL[dimension.level] : "bg-slate-800")}
+                          key={level}
+                        />
+                      ))}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
 
-              <div className="mt-8 grid gap-4 sm:grid-cols-3">
-                {["Structure", "Impact", "Readability"].map((label, index) => (
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4" key={label}>
-                    <p className="text-xs text-white/50">{label}</p>
-                    <p className="mt-2 text-2xl font-semibold">{[88, 94, 90][index]}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.06] p-5">
-                <div className="flex items-center gap-2 text-sm font-semibold">
-                  <FileSearch aria-hidden="true" size={17} />
-                  Section-by-section analysis
-                </div>
-                <div className="mt-5 space-y-4">
-                  {scoreRows.map((row) => (
-                    <div key={row.label}>
-                      <div className="mb-2 flex items-center justify-between text-sm">
-                        <span className="text-white/70">{row.label}</span>
-                        <span>{row.value}%</span>
-                      </div>
-                      <div className="h-2 rounded-full bg-white/10">
-                        <div className="h-2 rounded-full bg-blue-400" style={{ width: `${row.value}%` }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          {topFix ? (
+            <section className="border-t border-slate-800 bg-slate-950/50 p-5 sm:p-7 lg:border-l lg:border-t-0">
+              <p className="text-sm font-semibold text-slate-200">Fix this first</p>
+              <p className="mt-1 text-xs text-slate-500">
+                {topFix.dimensionLabel}, up to +{topFix.scoreUpside} points
+              </p>
+              <p className="mt-4 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-200 line-through decoration-red-400/60">
+                {topFix.evidenceText}
+              </p>
+              <p className="mt-2 rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">{topFix.rewrite}</p>
             </section>
-
-            <aside className="border-t border-white/10 bg-white/[0.03] p-5 lg:border-l lg:border-t-0">
-              <div className="rounded-2xl border border-blue-300/20 bg-blue-400/10 p-4">
-                <div className="flex items-center gap-2 text-sm font-semibold text-blue-100">
-                  <Sparkles aria-hidden="true" size={16} />
-                  AI coach note
-                </div>
-                <p className="mt-3 text-sm leading-6 text-white/70">
-                  Lead with measurable business outcomes and add missing product analytics keywords before exporting.
-                </p>
-              </div>
-              <div className="mt-5 space-y-3">
-                {["Add SQL and experimentation keywords", "Quantify roadmap ownership", "Tighten summary to 3 lines"].map((item) => (
-                  <div className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-3 text-sm text-white/75" key={item}>
-                    <CheckCircle2 aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-300" size={16} />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </aside>
-          </div>
+          ) : null}
         </div>
       </div>
     </div>
@@ -149,7 +114,6 @@ function ProductPreview() {
 
 export function LandingPage() {
   const { isAuthenticated } = useAuth();
-  const appTarget = isAuthenticated ? "/app" : "/register";
 
   return (
     <main className="bg-slate-950 text-slate-50">
@@ -160,41 +124,35 @@ export function LandingPage() {
             <span>InterCoach</span>
           </Link>
           <div className="hidden items-center gap-7 text-sm font-semibold text-slate-400 md:flex">
-            <a className="transition hover:text-slate-50" href="#features">Features</a>
-            <a className="transition hover:text-slate-50" href="#workflow">Workflow</a>
+            <a className="transition hover:text-slate-50" href="#features">How it works</a>
+            <Link className="transition hover:text-slate-50" to="/demo">Demo</Link>
           </div>
-          <div className="flex items-center gap-2">
-            {!isAuthenticated ? (
-              <LinkButton size="sm" to="/login" variant="ghost">
-                Log in
-              </LinkButton>
-            ) : null}
-            <LinkButton size="sm" to={isAuthenticated ? "/app" : "/register"}>
-              {isAuthenticated ? "Open app" : "Sign up"}
-            </LinkButton>
-          </div>
+          <LinkButton size="sm" to={isAuthenticated ? "/app" : "/login"} variant={isAuthenticated ? "primary" : "ghost"}>
+            {isAuthenticated ? "Open app" : "Log in"}
+          </LinkButton>
         </nav>
       </header>
 
       <section className="premium-grid overflow-hidden border-b border-slate-800 bg-slate-950">
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-20 text-center sm:px-6 lg:px-8 lg:pb-20 lg:pt-24">
-          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900 px-3 py-1.5 text-sm font-semibold text-slate-400">
+          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900 px-3 py-1.5 text-sm text-slate-400">
             <ShieldCheck aria-hidden="true" className="text-blue-400" size={16} />
-            AI-powered resume intelligence for ambitious teams and candidates
+            Every finding is checked against your resume text
           </div>
-          <h1 className="mx-auto mt-8 max-w-4xl text-5xl font-semibold leading-[1.05] text-slate-50 sm:text-6xl lg:text-7xl">
-            InterCoach
+          <h1 className="mx-auto mt-8 max-w-3xl text-4xl font-semibold leading-[1.1] text-slate-50 sm:text-6xl">
+            Resume feedback that shows its working
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-400">
-            A premium resume analyzer that turns uploads into clarity, sharper positioning, and interview-ready next steps.
+            InterCoach rates your resume on six areas, quotes the exact line behind each finding, and ranks the fixes
+            by how many points they win back.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <LinkButton className="w-full sm:w-auto" to={appTarget}>
-              Analyze a resume
+            <LinkButton className="w-full sm:w-auto" to="/demo">
+              See a full analysis
               <ArrowRight aria-hidden="true" size={17} />
             </LinkButton>
-            <LinkButton className="w-full sm:w-auto" to={isAuthenticated ? "/app/analysis" : "/login"} variant="secondary">
-              View analysis demo
+            <LinkButton className="w-full sm:w-auto" to={isAuthenticated ? "/app/upload" : "/login"} variant="secondary">
+              {isAuthenticated ? "Analyse my resume" : "Log in to analyse yours"}
             </LinkButton>
           </div>
           <ProductPreview />
@@ -206,7 +164,7 @@ export function LandingPage() {
           const Icon = feature.icon;
 
           return (
-            <article className="rounded-2xl border border-slate-800 bg-slate-900 p-6 transition duration-200 hover:-translate-y-1 hover:border-slate-700" key={feature.title}>
+            <article className="rounded-2xl border border-slate-800 bg-slate-900 p-6" key={feature.title}>
               <div className="flex size-11 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-500/10 text-blue-400">
                 <Icon aria-hidden="true" size={21} />
               </div>
@@ -220,19 +178,19 @@ export function LandingPage() {
       <section className="border-y border-slate-800 bg-slate-900/40" id="workflow">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
           <div>
-            <p className="text-sm font-semibold text-blue-400">Workflow</p>
-            <h2 className="mt-3 text-3xl font-semibold text-slate-50">From first upload to a stronger story.</h2>
+            <h2 className="text-3xl font-semibold text-slate-50">From first upload to a stronger resume</h2>
+            <p className="mt-3 text-slate-400">Four steps, in this order.</p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <ol className="grid gap-3 sm:grid-cols-2">
             {workflowSteps.map((step, index) => (
-              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5" key={step}>
+              <li className="rounded-2xl border border-slate-800 bg-slate-900 p-5" key={step}>
                 <div className="flex items-center gap-3">
                   <span className="flex size-8 items-center justify-center rounded-xl bg-blue-500 text-xs font-semibold text-white">{index + 1}</span>
                   <p className="font-semibold text-slate-50">{step}</p>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
     </main>

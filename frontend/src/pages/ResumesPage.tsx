@@ -178,7 +178,7 @@ export function ResumesPage() {
         title="Delete resume"
       >
         <p className="text-sm leading-6 text-slate-400">
-          This will delete <span className="font-semibold text-slate-50">{deleteTarget?.fileName}</span> and remove its uploaded file.
+          This will delete <span className="font-semibold text-slate-50">{deleteTarget?.fileName}</span> along with its uploaded file, analyses and matches. This cannot be undone.
         </p>
       </Modal>
     </div>

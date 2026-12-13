@@ -28,12 +28,28 @@ export interface AnalysisRecommendation {
   priority: RecommendationPriority;
 }
 
+export interface LevelAdjustment {
+  from: AnalysisLevel;
+  to: AnalysisLevel;
+  reason: string;
+}
+
 export interface AnalysisDimension {
   key: string;
   label: string;
   weight: number;
+  /** Final level, after any cap from measured signals. */
   level: AnalysisLevel;
   evidenceVerified: boolean;
+  /** Set when a measured signal lowered the model's level. */
+  adjustment?: LevelAdjustment | null;
+}
+
+/** Counted in code from the resume text, not estimated by the model. */
+export interface ResumeSignals {
+  bulletCount: number;
+  quantifiedBulletCount: number;
+  clichesFound: string[];
 }
 
 export interface AnalysisRecord {
@@ -53,10 +69,26 @@ export interface AnalysisRecord {
   // Ranked, evidence-backed suggestions. Optional for the same reason as the
   // findings above: older analyses only have the flat array.
   recommendationDetails?: AnalysisRecommendation[];
+  signals?: ResumeSignals | null;
   aiModel: string;
+  /** Id of the earlier analysis this result was copied from, if any. */
+  reusedFrom?: string | null;
   rubricVersion?: string | null;
   promptVersion?: string | null;
   errorMessage: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Row in an account-wide list (GET /analysis). */
+export interface AnalysisSummary {
+  analysisId: string;
+  resumeId: string;
+  resumeFileName: string | null;
+  status: AnalysisStatus;
+  overallScore: number | null;
+  scoreBand: string | null;
+  rubricVersion: string | null;
   createdAt: string;
   updatedAt: string;
 }

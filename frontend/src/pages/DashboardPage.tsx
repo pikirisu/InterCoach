@@ -10,7 +10,6 @@ import {
   ListChecks,
   Sparkles,
   Target,
-  TrendingUp,
   UploadCloud,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -48,17 +47,10 @@ function KpiCard({
   value: string;
 }) {
   return (
-    <Card className="transition duration-200 hover:-translate-y-1 hover:border-slate-700">
+    <Card>
       <CardContent className="p-5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex size-11 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-500/10 text-blue-400">
-            <Icon aria-hidden="true" size={20} />
-          </div>
-          <TrendingUp
-            aria-hidden="true"
-            className="text-emerald-400"
-            size={18}
-          />
+        <div className="flex size-11 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-500/10 text-blue-400">
+          <Icon aria-hidden="true" size={20} />
         </div>
         <p className="mt-5 text-sm font-semibold text-slate-500">{label}</p>
         <p className="mt-2 text-3xl font-semibold text-slate-50">{value}</p>
@@ -145,37 +137,17 @@ export function DashboardPage() {
     setError(null);
 
     try {
-      const resumeResponse = await ResumeService.listResumes();
-      const resumeList = resumeResponse.data.resumes;
-      const [historyResponses, matchHistoryResponses] = await Promise.all([
-        Promise.all(
-          resumeList.map(async (resume) => {
-            const response = await AnalysisService.getResumeAnalysisHistory(
-              resume.resumeId,
-            );
-
-            return response.data.analyses.map((analysis) => ({
-              ...analysis,
-              resumeFileName: resume.fileName,
-            }));
-          }),
-        ),
-        Promise.all(
-          resumeList.map((resume) =>
-            MatchService.getResumeMatchHistory(resume.resumeId),
-          ),
-        ),
+      // Three requests in parallel, however many resumes there are.
+      const [resumeResponse, analysisResponse, matchResponse] = await Promise.all([
+        ResumeService.listResumes(),
+        AnalysisService.listAnalyses(),
+        MatchService.listMatches(),
       ]);
 
-      setResumes(resumeList);
-      setAnalyses(
-        historyResponses
-          .flat()
-          .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
-      );
+      setResumes(resumeResponse.data.resumes);
+      setAnalyses(analysisResponse.data.analyses);
       setMatchScores(
-        matchHistoryResponses
-          .flatMap((response) => response.data.matches)
+        matchResponse.data.matches
           .map((match) => match.matchScore)
           .filter((score): score is number => typeof score === "number"),
       );

@@ -78,26 +78,22 @@ export function AnalysisHistoryPage() {
 
         setAnalyses(
           historyResponse.data.analyses.map((analysis) => ({
-            ...analysis,
+            analysisId: analysis.analysisId,
+            resumeId: analysis.resumeId,
             resumeFileName: resumeResponse.data.resume.fileName,
+            status: analysis.status,
+            overallScore: analysis.overallScore ?? null,
+            scoreBand: analysis.scoreBand ?? null,
+            rubricVersion: analysis.rubricVersion ?? null,
+            createdAt: analysis.createdAt,
+            updatedAt: analysis.updatedAt,
           })),
         );
         return;
       }
 
-      const resumeResponse = await ResumeService.listResumes();
-      const historyResponses = await Promise.all(
-        resumeResponse.data.resumes.map(async (resume) => {
-          const response = await AnalysisService.getResumeAnalysisHistory(resume.resumeId);
-
-          return response.data.analyses.map((analysis) => ({
-            ...analysis,
-            resumeFileName: resume.fileName,
-          }));
-        }),
-      );
-
-      setAnalyses(historyResponses.flat().sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)));
+      const response = await AnalysisService.listAnalyses();
+      setAnalyses(response.data.analyses);
     } catch (loadError) {
       setError(getApiErrorMessage(loadError));
     } finally {

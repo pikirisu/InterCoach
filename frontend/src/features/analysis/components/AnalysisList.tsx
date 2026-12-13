@@ -1,18 +1,17 @@
 import { ArrowRight, Eye, FileSearch } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, LinkButton, StatusBadge } from "../../../components/ui";
-import type { AnalysisRecord } from "../../../types/analysis";
+import type { AnalysisSummary } from "../../../types/analysis";
 import { formatDate } from "../../../utils/format";
 
-export interface AnalysisHistoryItem extends AnalysisRecord {
-  resumeFileName?: string;
-}
+export type AnalysisHistoryItem = AnalysisSummary;
 
 interface AnalysisListProps {
   analyses: AnalysisHistoryItem[];
 }
 
-const getScoreLabel = (score?: number) => (typeof score === "number" ? `${score}/100` : "Pending");
+const getScoreLabel = (score: number | null, band: string | null) =>
+  typeof score === "number" ? `${score}/100${band ? `, ${band}` : ""}` : "Pending";
 
 export function AnalysisList({ analyses }: AnalysisListProps) {
   return (
@@ -23,12 +22,12 @@ export function AnalysisList({ analyses }: AnalysisListProps) {
             <CardTitle>Analysis History</CardTitle>
             <CardDescription>{analyses.length} generated report{analyses.length === 1 ? "" : "s"} ready for review.</CardDescription>
           </div>
-          <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-400">AI reports</span>
+          
         </div>
       </CardHeader>
       <CardContent>
         <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
-          <div className="hidden grid-cols-[1.35fr_120px_120px_170px_130px] gap-4 border-b border-slate-800 bg-slate-800/40 px-4 py-3 text-xs font-semibold uppercase text-slate-500 xl:grid">
+          <div className="hidden grid-cols-[1.35fr_120px_120px_170px_130px] gap-4 border-b border-slate-800 bg-slate-800/40 px-4 py-3 text-xs font-semibold text-slate-500 xl:grid">
             <span>Resume</span>
             <span>Status</span>
             <span>Score</span>
@@ -52,12 +51,12 @@ export function AnalysisList({ analyses }: AnalysisListProps) {
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 xl:block">
-                  <span className="text-xs font-semibold uppercase text-slate-500 xl:hidden">Status</span>
+                  <span className="text-xs font-semibold text-slate-500 xl:hidden">Status</span>
                   <StatusBadge status={analysis.status} />
                 </div>
                 <div className="flex items-center justify-between gap-3 text-sm font-semibold text-slate-300 xl:block">
-                  <span className="text-xs font-semibold uppercase text-slate-500 xl:hidden">Score</span>
-                  {getScoreLabel(analysis.overallScore)}
+                  <span className="text-xs font-semibold text-slate-500 xl:hidden">Score</span>
+                  {getScoreLabel(analysis.overallScore, analysis.scoreBand)}
                 </div>
                 <p className="hidden text-sm text-slate-400 xl:block">{formatDate(analysis.createdAt)}</p>
                 <div className="flex justify-start xl:justify-end">

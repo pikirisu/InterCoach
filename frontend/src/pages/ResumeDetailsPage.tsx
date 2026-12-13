@@ -117,7 +117,16 @@ export function ResumeDetailsPage() {
 
     try {
       const response = await AnalysisService.createAnalysis(resume.resumeId);
-      updateToast(toastId, { description: "Opening the generated feedback.", title: "Analysis ready", tone: "success" });
+      updateToast(
+        toastId,
+        response.data.reused
+          ? {
+              description: "This text was already analysed with the same scoring version, so the same result was reused.",
+              title: "Opened your existing analysis",
+              tone: "success",
+            }
+          : { description: "Opening the generated feedback.", title: "Analysis ready", tone: "success" },
+      );
       navigate(`/app/analysis/${response.data.analysis.analysisId}`);
     } catch (analysisError) {
       updateToast(toastId, { description: getApiErrorMessage(analysisError), title: "Analysis failed", tone: "error" });

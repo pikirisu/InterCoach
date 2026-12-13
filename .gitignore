@@ -21,3 +21,6 @@ yarn-error.log*
 Thumbs.db
 MVP_TASKS.md
 docs/INTERVIEW_PREP.md
+
+# Local Claude Code skills and settings (tooling, not product)
+.claude/

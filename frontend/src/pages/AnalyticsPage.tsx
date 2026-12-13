@@ -64,24 +64,16 @@ export function AnalyticsPage() {
     setError(null);
 
     try {
-      const resumeResponse = await ResumeService.listResumes();
-      const resumeList = resumeResponse.data.resumes;
-      const [historyResponses, matchHistoryResponses] = await Promise.all([
-        Promise.all(
-          resumeList.map(async (resume) => {
-            const response = await AnalysisService.getResumeAnalysisHistory(resume.resumeId);
-
-            return response.data.analyses.map((analysis) => ({ ...analysis, resumeFileName: resume.fileName }));
-          }),
-        ),
-        Promise.all(resumeList.map((resume) => MatchService.getResumeMatchHistory(resume.resumeId))),
+      const [resumeResponse, analysisResponse, matchResponse] = await Promise.all([
+        ResumeService.listResumes(),
+        AnalysisService.listAnalyses(),
+        MatchService.listMatches(),
       ]);
 
-      setResumes(resumeList);
-      setAnalyses(historyResponses.flat().sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)));
+      setResumes(resumeResponse.data.resumes);
+      setAnalyses(analysisResponse.data.analyses);
       setMatchScores(
-        matchHistoryResponses
-          .flatMap((response) => response.data.matches)
+        matchResponse.data.matches
           .map((match) => match.matchScore)
           .filter((score): score is number => typeof score === "number"),
       );
@@ -103,11 +95,12 @@ export function AnalyticsPage() {
   const averageScore = completedScores.length ? Math.round(completedScores.reduce((total, score) => total + score, 0) / completedScores.length) : 0;
   const averageMatchScore = matchScores.length ? Math.round(matchScores.reduce((total, score) => total + score, 0) / matchScores.length) : 0;
   const processedResumes = resumes.filter((resume) => resume.status === "processed").length;
+  // Same cut-offs as getScoreBand in src/utils/analysisRubric.js.
   const scoreBands = [
-    { label: "90+", value: completedScores.filter((score) => score >= 90).length },
-    { label: "75-89", value: completedScores.filter((score) => score >= 75 && score < 90).length },
-    { label: "60-74", value: completedScores.filter((score) => score >= 60 && score < 75).length },
-    { label: "<60", value: completedScores.filter((score) => score < 60).length },
+    { label: "Exceptional (90+)", value: completedScores.filter((score) => score >= 90).length },
+    { label: "Strong (67-89)", value: completedScores.filter((score) => score >= 67 && score < 90).length },
+    { label: "Adequate (33-66)", value: completedScores.filter((score) => score >= 33 && score < 67).length },
+    { label: "Weak (under 33)", value: completedScores.filter((score) => score < 33).length },
   ];
   const maxBand = Math.max(1, ...scoreBands.map((band) => band.value));
 

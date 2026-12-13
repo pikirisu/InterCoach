@@ -1,34 +1,20 @@
 import type { LucideIcon } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "./Card";
+import { EvidenceQuote } from "./EvidenceQuote";
 import type { AnalysisFinding } from "../../types/analysis";
 
 interface FindingCardProps {
   fallbackItems: string[];
   findings?: AnalysisFinding[];
+  /** Resolves a quote to its highlight in the resume preview. */
+  getAnchorId?: (evidenceText: string) => string | undefined;
   icon: LucideIcon;
   title: string;
   tone: string;
 }
 
-function EvidenceLine({ finding }: { finding: AnalysisFinding }) {
-  if (finding.evidenceType === "absence") {
-    return (
-      <p className="mt-2 text-xs leading-5 text-slate-400">
-        <span className="font-semibold uppercase tracking-wide text-slate-500">Not found in resume: </span>
-        {finding.evidenceText}
-      </p>
-    );
-  }
-
-  return (
-    <blockquote className="mt-2 border-l-2 border-slate-700 pl-3 text-xs italic leading-5 text-slate-400">
-      &ldquo;{finding.evidenceText}&rdquo;
-    </blockquote>
-  );
-}
-
-export function FindingCard({ fallbackItems, findings, icon: Icon, title, tone }: FindingCardProps) {
+export function FindingCard({ fallbackItems, findings, getAnchorId, icon: Icon, title, tone }: FindingCardProps) {
   const hasFindings = Boolean(findings?.length);
 
   return (
@@ -49,9 +35,14 @@ export function FindingCard({ fallbackItems, findings, icon: Icon, title, tone }
                 className="rounded-2xl border border-slate-800 bg-slate-800/60 px-4 py-3 leading-6"
                 key={`${finding.dimension}-${finding.observation}`}
               >
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{finding.dimensionLabel}</p>
+                <p className="text-xs font-semibold text-slate-500">{finding.dimensionLabel}</p>
                 <p className="mt-1">{finding.observation}</p>
-                <EvidenceLine finding={finding} />
+                <EvidenceQuote
+                  absenceLabel="Not in resume"
+                  anchorId={getAnchorId?.(finding.evidenceText)}
+                  evidenceText={finding.evidenceText}
+                  evidenceType={finding.evidenceType}
+                />
                 {finding.impact ? <p className="mt-2 text-xs leading-5 text-slate-500">{finding.impact}</p> : null}
               </li>
             ))}
@@ -70,7 +61,7 @@ export function FindingCard({ fallbackItems, findings, icon: Icon, title, tone }
 
         {!hasFindings && !fallbackItems.length ? (
           <p className="rounded-2xl border border-dashed border-slate-700 bg-slate-800/60 px-4 py-8 text-center text-sm text-slate-500">
-            No items returned for this section.
+            Nothing in this section passed the evidence check.
           </p>
         ) : null}
       </CardContent>

@@ -1,0 +1,470 @@
+{
+  "generatedBy": "scripts/build-demo-fixture.js",
+  "rubricVersion": "1.1.0",
+  "promptVersion": "3.1.0",
+  "resume": {
+    "resumeId": "demo-resume",
+    "fileName": "jordan-avery-resume.pdf",
+    "filePath": "",
+    "fileSize": 48213,
+    "mimeType": "application/pdf",
+    "status": "processed",
+    "extractedText": "Jordan Avery\nBackend Engineer | Bengaluru | jordan.avery@example.com | github.com/jordan-avery\n\nSUMMARY\nHardworking team player passionate about technology and building scalable systems.\n\nEXPERIENCE\nSoftware Engineer II, Lumen Payments (2023 - Present)\n- Cut checkout API p95 latency from 820ms to 210ms by moving fraud checks to an async queue\n- Designed idempotency keys for payment retries, eliminating duplicate charges across 3 regions\n- Worked on backend APIs and helped the team with various tasks\n- Mentored 2 interns on code review and testing practices\n\nSoftware Engineer I, Northwind Logistics (2021 - 2023)\n- Built REST services in Node.js and Express for shipment tracking\n- Responsible for maintaining MongoDB database\n- Migrated nightly batch jobs to event-driven workers, reducing data lag from 24 hours to 5 minutes\n\nPROJECTS\nInter-city ride pooling app\n- Built a ride matching service using Redis geospatial queries\n- Used React, Node.js, MongoDB, Docker, Kubernetes, AWS, GraphQL, Kafka, Terraform\n\nSKILLS\nNode.js, Express, TypeScript, MongoDB, PostgreSQL, Redis, Docker, AWS, React\n\nEDUCATION\nB.Tech in Computer Science, 2021",
+    "createdAt": "2026-11-01T10:00:00.000Z",
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  "recordedModelOutput": {
+    "dimensions": {
+      "impact": {
+        "level": "adequate",
+        "strength": {
+          "observation": "The strongest bullet pairs a concrete change with a before-and-after latency figure.",
+          "evidenceType": "quote",
+          "evidenceText": "Cut checkout API p95 latency from 820ms to 210ms",
+          "impact": "A measured production win is the fastest way to signal seniority to a payments team."
+        },
+        "weakness": {
+          "observation": "Four of nine bullets carry numbers; the rest describe duties with no outcome.",
+          "evidenceType": "quote",
+          "evidenceText": "Worked on backend APIs and helped the team with various tasks",
+          "impact": "Sitting next to quantified bullets, a vague one reads as filler and costs credibility."
+        }
+      },
+      "technicalDepth": {
+        "level": "strong",
+        "strength": {
+          "observation": "Names a real distributed-systems problem and the mechanism used to solve it.",
+          "evidenceType": "quote",
+          "evidenceText": "Designed idempotency keys for payment retries",
+          "impact": "Shows the candidate understands failure modes, not just the happy path."
+        },
+        "weakness": {
+          "observation": "The database work is described as ownership with no technical substance.",
+          "evidenceType": "quote",
+          "evidenceText": "Responsible for maintaining MongoDB database",
+          "impact": "An interviewer cannot tell whether this meant tuning indexes or restarting a server."
+        }
+      },
+      "roleRelevance": {
+        "level": "adequate",
+        "strength": null,
+        "weakness": {
+          "observation": "The project stack spans frontend, infrastructure and streaming, blurring the backend focus.",
+          "evidenceType": "quote",
+          "evidenceText": "Used React, Node.js, MongoDB, Docker, Kubernetes, AWS, GraphQL, Kafka, Terraform",
+          "impact": "A list this broad suggests tool exposure rather than depth in the role being applied for."
+        }
+      },
+      "structure": {
+        "level": "strong",
+        "strength": {
+          "observation": "Roles are listed newest first with title, company and dates on one line.",
+          "evidenceType": "quote",
+          "evidenceText": "Software Engineer II, Lumen Payments (2023 - Present)",
+          "impact": "A recruiter can read the timeline in a single scan."
+        },
+        "weakness": {
+          "observation": "Leadership experience is buried at the bottom of the page.",
+          "evidenceType": "quote",
+          "evidenceText": "Led a team of 12 engineers",
+          "impact": "Leadership signals belong near the top."
+        }
+      },
+      "progression": {
+        "level": "strong",
+        "strength": {
+          "observation": "Moved from Engineer I to Engineer II and picked up mentoring along the way.",
+          "evidenceType": "quote",
+          "evidenceText": "Mentored 2 interns on code review and testing practices",
+          "impact": "Growing scope over five years is what hiring managers look for at this level."
+        },
+        "weakness": null
+      },
+      "signalQuality": {
+        "level": "strong",
+        "strength": {
+          "observation": "Contact details are plain text that an applicant tracking system can parse.",
+          "evidenceType": "quote",
+          "evidenceText": "jordan.avery@example.com | github.com/jordan-avery",
+          "impact": "The profile imports cleanly instead of landing with blank contact fields."
+        },
+        "weakness": {
+          "observation": "The summary is built from cliches that could describe anyone.",
+          "evidenceType": "quote",
+          "evidenceText": "Hardworking team player passionate about technology",
+          "impact": "The first line a recruiter reads carries no information about this candidate."
+        }
+      }
+    },
+    "recommendations": [
+      {
+        "dimension": "signalQuality",
+        "action": "Replace the cliche summary with one line that states the role and your best result.",
+        "evidenceType": "quote",
+        "evidenceText": "Hardworking team player passionate about technology and building scalable systems",
+        "rewrite": "Backend engineer in payments: cut checkout p95 latency 74% and removed duplicate charges across 3 regions."
+      },
+      {
+        "dimension": "impact",
+        "action": "Rewrite the duty bullet as the outcome it produced, with a number.",
+        "evidenceType": "quote",
+        "evidenceText": "Worked on backend APIs and helped the team with various tasks",
+        "rewrite": "Built [N] payment APIs for refunds and payouts, serving [X] requests/day at [Y]% uptime."
+      },
+      {
+        "dimension": "technicalDepth",
+        "action": "Say what you actually did to the database and what it changed.",
+        "evidenceType": "quote",
+        "evidenceText": "Responsible for maintaining MongoDB database",
+        "rewrite": "Owned the shipment-tracking MongoDB cluster; added compound indexes that cut query time from [X]ms to [Y]ms."
+      },
+      {
+        "dimension": "roleRelevance",
+        "action": "Cut the project tool list to the backend pieces you built, and say what each one did.",
+        "evidenceType": "quote",
+        "evidenceText": "Used React, Node.js, MongoDB, Docker, Kubernetes, AWS, GraphQL, Kafka, Terraform",
+        "rewrite": "Built the matching service in Node.js on Redis GEO queries; deployed to AWS with Docker."
+      },
+      {
+        "dimension": "progression",
+        "action": "Attach the scope you owned to the mentoring line, so the step up is explicit.",
+        "evidenceType": "quote",
+        "evidenceText": "Mentored 2 interns on code review and testing practices",
+        "rewrite": "Mentored 2 interns and led code review for the [N]-person payments squad."
+      }
+    ]
+  },
+  "analysis": {
+    "analysisId": "demo-analysis",
+    "resumeId": "demo-resume",
+    "status": "completed",
+    "overallScore": 50,
+    "scoreBand": "Adequate",
+    "dimensions": [
+      {
+        "key": "impact",
+        "label": "Impact & Quantification",
+        "weight": 25,
+        "level": "adequate",
+        "evidenceVerified": true,
+        "adjustment": null
+      },
+      {
+        "key": "technicalDepth",
+        "label": "Technical Depth",
+        "weight": 20,
+        "level": "strong",
+        "evidenceVerified": true,
+        "adjustment": null
+      },
+      {
+        "key": "roleRelevance",
+        "label": "Role Relevance",
+        "weight": 15,
+        "level": "adequate",
+        "evidenceVerified": true,
+        "adjustment": null
+      },
+      {
+        "key": "structure",
+        "label": "Structure & Readability",
+        "weight": 15,
+        "level": "strong",
+        "evidenceVerified": true,
+        "adjustment": null
+      },
+      {
+        "key": "progression",
+        "label": "Career Progression",
+        "weight": 15,
+        "level": "strong",
+        "evidenceVerified": true,
+        "adjustment": null
+      },
+      {
+        "key": "signalQuality",
+        "label": "Signal Quality & ATS Readiness",
+        "weight": 10,
+        "level": "adequate",
+        "evidenceVerified": true,
+        "adjustment": {
+          "from": "strong",
+          "to": "adequate",
+          "reason": "3 stock phrases found (team player, hardworking, passionate about); strong allows at most two"
+        }
+      }
+    ],
+    "signals": {
+      "bulletCount": 9,
+      "quantifiedBulletCount": 4,
+      "clichesFound": [
+        "team player",
+        "hardworking",
+        "passionate about"
+      ]
+    },
+    "strengths": [
+      "The strongest bullet pairs a concrete change with a before-and-after latency figure.",
+      "Names a real distributed-systems problem and the mechanism used to solve it.",
+      "Roles are listed newest first with title, company and dates on one line.",
+      "Moved from Engineer I to Engineer II and picked up mentoring along the way.",
+      "Contact details are plain text that an applicant tracking system can parse."
+    ],
+    "weaknesses": [
+      "Four of nine bullets carry numbers; the rest describe duties with no outcome.",
+      "The database work is described as ownership with no technical substance.",
+      "The project stack spans frontend, infrastructure and streaming, blurring the backend focus.",
+      "The summary is built from cliches that could describe anyone."
+    ],
+    "strengthDetails": [
+      {
+        "dimension": "impact",
+        "dimensionLabel": "Impact & Quantification",
+        "observation": "The strongest bullet pairs a concrete change with a before-and-after latency figure.",
+        "evidenceType": "quote",
+        "evidenceText": "Cut checkout API p95 latency from 820ms to 210ms",
+        "impact": "A measured production win is the fastest way to signal seniority to a payments team."
+      },
+      {
+        "dimension": "technicalDepth",
+        "dimensionLabel": "Technical Depth",
+        "observation": "Names a real distributed-systems problem and the mechanism used to solve it.",
+        "evidenceType": "quote",
+        "evidenceText": "Designed idempotency keys for payment retries",
+        "impact": "Shows the candidate understands failure modes, not just the happy path."
+      },
+      {
+        "dimension": "structure",
+        "dimensionLabel": "Structure & Readability",
+        "observation": "Roles are listed newest first with title, company and dates on one line.",
+        "evidenceType": "quote",
+        "evidenceText": "Software Engineer II, Lumen Payments (2023 - Present)",
+        "impact": "A recruiter can read the timeline in a single scan."
+      },
+      {
+        "dimension": "progression",
+        "dimensionLabel": "Career Progression",
+        "observation": "Moved from Engineer I to Engineer II and picked up mentoring along the way.",
+        "evidenceType": "quote",
+        "evidenceText": "Mentored 2 interns on code review and testing practices",
+        "impact": "Growing scope over five years is what hiring managers look for at this level."
+      },
+      {
+        "dimension": "signalQuality",
+        "dimensionLabel": "Signal Quality & ATS Readiness",
+        "observation": "Contact details are plain text that an applicant tracking system can parse.",
+        "evidenceType": "quote",
+        "evidenceText": "jordan.avery@example.com | github.com/jordan-avery",
+        "impact": "The profile imports cleanly instead of landing with blank contact fields."
+      }
+    ],
+    "weaknessDetails": [
+      {
+        "dimension": "impact",
+        "dimensionLabel": "Impact & Quantification",
+        "observation": "Four of nine bullets carry numbers; the rest describe duties with no outcome.",
+        "evidenceType": "quote",
+        "evidenceText": "Worked on backend APIs and helped the team with various tasks",
+        "impact": "Sitting next to quantified bullets, a vague one reads as filler and costs credibility."
+      },
+      {
+        "dimension": "technicalDepth",
+        "dimensionLabel": "Technical Depth",
+        "observation": "The database work is described as ownership with no technical substance.",
+        "evidenceType": "quote",
+        "evidenceText": "Responsible for maintaining MongoDB database",
+        "impact": "An interviewer cannot tell whether this meant tuning indexes or restarting a server."
+      },
+      {
+        "dimension": "roleRelevance",
+        "dimensionLabel": "Role Relevance",
+        "observation": "The project stack spans frontend, infrastructure and streaming, blurring the backend focus.",
+        "evidenceType": "quote",
+        "evidenceText": "Used React, Node.js, MongoDB, Docker, Kubernetes, AWS, GraphQL, Kafka, Terraform",
+        "impact": "A list this broad suggests tool exposure rather than depth in the role being applied for."
+      },
+      {
+        "dimension": "signalQuality",
+        "dimensionLabel": "Signal Quality & ATS Readiness",
+        "observation": "The summary is built from cliches that could describe anyone.",
+        "evidenceType": "quote",
+        "evidenceText": "Hardworking team player passionate about technology",
+        "impact": "The first line a recruiter reads carries no information about this candidate."
+      }
+    ],
+    "recommendations": [
+      "Rewrite the duty bullet as the outcome it produced, with a number.",
+      "Cut the project tool list to the backend pieces you built, and say what each one did.",
+      "Say what you actually did to the database and what it changed.",
+      "Replace the cliche summary with one line that states the role and your best result.",
+      "Attach the scope you owned to the mentoring line, so the step up is explicit."
+    ],
+    "recommendationDetails": [
+      {
+        "dimension": "impact",
+        "dimensionLabel": "Impact & Quantification",
+        "action": "Rewrite the duty bullet as the outcome it produced, with a number.",
+        "rewrite": "Built [N] payment APIs for refunds and payouts, serving [X] requests/day at [Y]% uptime.",
+        "evidenceType": "quote",
+        "evidenceText": "Worked on backend APIs and helped the team with various tasks",
+        "scoreUpside": 17,
+        "priority": "high"
+      },
+      {
+        "dimension": "roleRelevance",
+        "dimensionLabel": "Role Relevance",
+        "action": "Cut the project tool list to the backend pieces you built, and say what each one did.",
+        "rewrite": "Built the matching service in Node.js on Redis GEO queries; deployed to AWS with Docker.",
+        "evidenceType": "quote",
+        "evidenceText": "Used React, Node.js, MongoDB, Docker, Kubernetes, AWS, GraphQL, Kafka, Terraform",
+        "scoreUpside": 10,
+        "priority": "medium"
+      },
+      {
+        "dimension": "technicalDepth",
+        "dimensionLabel": "Technical Depth",
+        "action": "Say what you actually did to the database and what it changed.",
+        "rewrite": "Owned the shipment-tracking MongoDB cluster; added compound indexes that cut query time from [X]ms to [Y]ms.",
+        "evidenceType": "quote",
+        "evidenceText": "Responsible for maintaining MongoDB database",
+        "scoreUpside": 7,
+        "priority": "medium"
+      },
+      {
+        "dimension": "signalQuality",
+        "dimensionLabel": "Signal Quality & ATS Readiness",
+        "action": "Replace the cliche summary with one line that states the role and your best result.",
+        "rewrite": "Backend engineer in payments: cut checkout p95 latency 74% and removed duplicate charges across 3 regions.",
+        "evidenceType": "quote",
+        "evidenceText": "Hardworking team player passionate about technology and building scalable systems",
+        "scoreUpside": 7,
+        "priority": "medium"
+      },
+      {
+        "dimension": "progression",
+        "dimensionLabel": "Career Progression",
+        "action": "Attach the scope you owned to the mentoring line, so the step up is explicit.",
+        "rewrite": "Mentored 2 interns and led code review for the [N]-person payments squad.",
+        "evidenceType": "quote",
+        "evidenceText": "Mentored 2 interns on code review and testing practices",
+        "scoreUpside": 5,
+        "priority": "medium"
+      }
+    ],
+    "aiModel": "gpt-4.1-mini",
+    "reusedFrom": null,
+    "rubricVersion": "1.1.0",
+    "promptVersion": "3.1.0",
+    "errorMessage": null,
+    "createdAt": "2026-11-01T10:00:00.000Z",
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  "rejectedFindings": [
+    "structure.weakness: quote not found in resume text"
+  ],
+  "jobDescription": {
+    "jobDescriptionId": "demo-job-description",
+    "title": "Backend Engineer, Payments",
+    "company": "Example Fintech",
+    "requirementsStatus": "extracted",
+    "rawText": "We are hiring a Backend Engineer to join our payments platform team.\n\nYou will design and operate the services that move money: ledgers, payouts and\nretry-safe payment flows.\n\nMust have:\n- Strong Node.js and TypeScript\n- PostgreSQL in production\n- Event streaming with Kafka\n- AWS\n- System design for high-availability services\n\nNice to have:\n- Go\n- Kubernetes\n- Terraform\n- gRPC",
+    "mustHaveSkills": [
+      "Node.js",
+      "TypeScript",
+      "PostgreSQL",
+      "Kafka",
+      "AWS",
+      "System Design"
+    ],
+    "niceToHaveSkills": [
+      "Go",
+      "Kubernetes",
+      "Terraform",
+      "gRPC"
+    ],
+    "keyResponsibilities": [
+      "Design and operate payment services",
+      "Build retry-safe payment flows",
+      "Own ledger and payout reliability"
+    ],
+    "createdAt": "2026-11-01T10:00:00.000Z",
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  "match": {
+    "matchId": "demo-match",
+    "resumeId": "demo-resume",
+    "jobDescriptionId": "demo-job-description",
+    "status": "completed",
+    "matchScore": 73,
+    "matchedSkills": [
+      "Node.js",
+      "TypeScript",
+      "PostgreSQL",
+      "Kafka",
+      "AWS",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "missingSkills": [
+      "System Design",
+      "Go",
+      "gRPC"
+    ],
+    "requirementBreakdown": {
+      "mustHave": {
+        "matched": [
+          "Node.js",
+          "TypeScript",
+          "PostgreSQL",
+          "Kafka",
+          "AWS"
+        ],
+        "missing": [
+          "System Design"
+        ]
+      },
+      "niceToHave": {
+        "matched": [
+          "Kubernetes",
+          "Terraform"
+        ],
+        "missing": [
+          "Go",
+          "gRPC"
+        ]
+      }
+    },
+    "recommendationDetails": [
+      {
+        "skill": "System Design",
+        "requirement": "mustHave",
+        "action": "Spell out the design decision behind the async fraud queue, so system design is stated rather than implied.",
+        "anchorText": "Cut checkout API p95 latency from 820ms to 210ms by moving fraud checks to an async queue",
+        "rewrite": "Redesigned checkout to run fraud checks on an async queue, cutting p95 latency from 820ms to 210ms without dropping checks."
+      },
+      {
+        "skill": "Go",
+        "requirement": "niceToHave",
+        "action": "Only add Go if you have shipped code in it; the posting lists it as nice-to-have.",
+        "anchorText": "",
+        "rewrite": ""
+      },
+      {
+        "skill": "gRPC",
+        "requirement": "niceToHave",
+        "action": "If services talked over gRPC, name it on the REST services line; if not, leave it out.",
+        "anchorText": "Built REST services in Node.js and Express for shipment tracking",
+        "rewrite": "Built REST and gRPC services in Node.js for shipment tracking."
+      }
+    ],
+    "recommendations": [
+      "Spell out the design decision behind the async fraud queue, so system design is stated rather than implied.",
+      "Only add Go if you have shipped code in it; the posting lists it as nice-to-have.",
+      "If services talked over gRPC, name it on the REST services line; if not, leave it out."
+    ],
+    "aiModel": "gpt-4.1-mini",
+    "errorMessage": null,
+    "createdAt": "2026-11-01T10:00:00.000Z",
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  }
+}
